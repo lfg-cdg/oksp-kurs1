@@ -1,0 +1,194 @@
+{
+  "setup_data": "eyJ1c2VyX2lkIjoxLCJ1c2VyX25hbWUiOiLQkdC40LHQu9C40L7RgtC10LrQsNGA0Ywg0JTQtdC80L4ifQ.ax5k-g.AIyjrzjHO3hypTc5jWhIMqqTLOY",
+  "root_group": {
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [],
+    "name": ""
+  },
+  "options": {
+    "summaryTrendStats": [
+      "med",
+      "p(95)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": true
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 30369.613618
+  },
+  "metrics": {
+    "operation_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "fails": 61,
+        "rate": 0,
+        "passes": 0
+      },
+      "thresholds": {
+        "rate<0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 297.19012499999997,
+        "p(95)": 302.0223077,
+        "max": 307.630133
+      }
+    },
+    "http_req_duration{phase:load}": {
+      "values": {
+        "p(95)": 302.039211,
+        "max": 307.630133,
+        "med": 297.212836
+      },
+      "thresholds": {
+        "p(95)<500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0.0385465,
+        "p(95)": 0.04843255,
+        "max": 0.054467
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 297.19012499999997,
+        "p(95)": 302.0223077,
+        "max": 307.630133
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 301.166891,
+        "p(95)": 305.805614,
+        "max": 311.317151
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 3.7278979999999997,
+        "p(95)": 4.008354249999999,
+        "max": 4.333477
+      }
+    },
+    "iterations": {
+      "contains": "default",
+      "values": {
+        "count": 61,
+        "rate": 2.0085866342351304
+      },
+      "type": "counter"
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 18233,
+        "rate": 600.3698377378546
+      }
+    },
+    "vus_max": {
+      "contains": "default",
+      "values": {
+        "value": 12,
+        "min": 12,
+        "max": 12
+      },
+      "type": "gauge"
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 0.06805749999999999,
+        "p(95)": 0.08473579999999997,
+        "max": 0.091298
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 62
+      }
+    },
+    "data_received": {
+      "values": {
+        "count": 505515,
+        "rate": 16645.42085910446
+      },
+      "type": "counter",
+      "contains": "data"
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 3.767066,
+        "p(95)": 4.0925069999999995,
+        "max": 4.373513
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "med": 0,
+        "p(95)": 0,
+        "max": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "vus": {
+      "values": {
+        "value": 0,
+        "min": 0,
+        "max": 0
+      },
+      "type": "gauge",
+      "contains": "default"
+    },
+    "http_req_waiting": {
+      "values": {
+        "p(95)": 301.9123696,
+        "max": 307.537642,
+        "med": 297.076591
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 62,
+        "rate": 2.04151428397669
+      }
+    }
+  }
+}
