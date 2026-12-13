@@ -38,10 +38,15 @@ def usage(processes):
             continue
     return total_cpu, total_rss / 1024**2
 
-def stage(mode, rate, profile=False):
-    key = f'{mode}-{rate}' + ('-profile' if profile else '')
+def stage(mode, rate):
+    key = f'{mode}-{rate}'
     path = out / f'{key}.json'
     manage.seed('work')
+    if os.getenv('RESTORE_MEDIA'):
+        from storage.transfer import prepare, transfer
+
+        prepare(Path(os.environ['RESTORE_MEDIA']))
+        transfer()
     with manage.connect() as conn:
         conn.autocommit = True
         conn.execute('VACUUM ANALYZE')
@@ -50,11 +55,6 @@ def stage(mode, rate, profile=False):
         proc = sp.Popen([k6, 'run', '--quiet', 'load/library.js'], stdout=log, stderr=log,
                         env=dict(os.environ, SCENARIO=mode, RATE=str(rate), RESULT=str(path)))
         worker = psutil.Process(server.pid)
-        if profile:
-            target = worker.children()[0].pid
-            # py-spy запускает сервер-обёртку при ограничениях ptrace_scope
-            log.write(f'Gunicorn worker: {target}\n')
-            log.flush()
         started = previous = time.monotonic()
         old_app, _ = usage(worker.children())
         old_db, _ = usage([pg, *pg.children()])

@@ -35,7 +35,8 @@ def prepare(directory):
     with connect() as conn:
         conn.execute(SQL)
         title = conn.execute('SELECT title FROM book WHERE id=1').fetchone()[0]
-        demo(directory, title)
+        if not all((directory / filename).is_file() for filename in ('cover.png', 'scan.pdf')):
+            demo(directory, title)
         for kind, filename in [('cover', 'cover.png'), ('scan', 'scan.pdf')]:
             payload = (directory / filename).read_bytes()
             conn.execute('''INSERT INTO book_media
