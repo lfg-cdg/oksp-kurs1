@@ -1,0 +1,34 @@
+Aggregate  (cost=3936.84..3936.85 rows=1 width=8) (actual time=147.861..147.865 rows=1 loops=1)
+  Buffers: shared hit=1161
+  ->  Hash Join  (cost=1398.50..3916.19 rows=8258 width=0) (actual time=5.321..147.359 rows=11060 loops=1)
+        Hash Cond: (loan.reader_id = reader.id)
+        Join Filter: ((reader.full_name ~~* '%Иванов%'::text) OR (book.title ~~* '%Иванов%'::text))
+        Rows Removed by Join Filter: 88940
+        Buffers: shared hit=1161
+        ->  Hash Join  (cost=1279.00..3534.14 rows=100000 width=43) (actual time=4.858..30.457 rows=100000 loops=1)
+              Hash Cond: (copy.book_id = book.id)
+              Buffers: shared hit=1109
+              ->  Hash Join  (cost=896.00..2888.53 rows=100000 width=8) (actual time=3.380..19.266 rows=100000 loops=1)
+                    Hash Cond: (loan.copy_id = copy.id)
+                    Buffers: shared hit=951
+                    ->  Seq Scan on loan  (cost=0.00..1730.00 rows=100000 width=8) (actual time=0.003..3.449 rows=100000 loops=1)
+                          Buffers: shared hit=730
+                    ->  Hash  (cost=521.00..521.00 rows=30000 width=8) (actual time=3.307..3.308 rows=30000 loops=1)
+                          Buckets: 32768  Batches: 1  Memory Usage: 1428kB
+                          Buffers: shared hit=221
+                          ->  Seq Scan on copy  (cost=0.00..521.00 rows=30000 width=8) (actual time=0.002..1.222 rows=30000 loops=1)
+                                Buffers: shared hit=221
+              ->  Hash  (cost=258.00..258.00 rows=10000 width=43) (actual time=1.441..1.442 rows=10000 loops=1)
+                    Buckets: 16384  Batches: 1  Memory Usage: 866kB
+                    Buffers: shared hit=158
+                    ->  Seq Scan on book  (cost=0.00..258.00 rows=10000 width=43) (actual time=0.001..0.460 rows=10000 loops=1)
+                          Buffers: shared hit=158
+        ->  Hash  (cost=82.00..82.00 rows=3000 width=53) (actual time=0.434..0.435 rows=3000 loops=1)
+              Buckets: 4096  Batches: 1  Memory Usage: 283kB
+              Buffers: shared hit=52
+              ->  Seq Scan on reader  (cost=0.00..82.00 rows=3000 width=53) (actual time=0.003..0.143 rows=3000 loops=1)
+                    Buffers: shared hit=52
+Planning:
+  Buffers: shared hit=18
+Planning Time: 0.797 ms
+Execution Time: 148.123 ms

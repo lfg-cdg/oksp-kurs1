@@ -1,0 +1,21 @@
+Linux 7.3.8-1-cachyos
+CPU(s):                                  12
+Model name:                              12th Gen Intel(R) Core(TM) i5-12400F
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Mem:            15Gi       5.0Gi       1.7Gi       297Mi       8.7Gi        10Gi
+Python 3.14.10
+oksp-k6 v0.55.0 (commit/90bb9415d0, go1.23.3, linux/amd64)
+PG container: image=postgres:16-alpine quota=0 nano_cpus=0 memory=0 cpu_set=
+effective_cache_size|524288|8kB|default
+jit|on||default
+max_connections|100||configuration file
+max_parallel_workers_per_gather|2||default
+server_version|16.15||default
+shared_buffers|16384|8kB|configuration file
+work_mem|4096|kB|default
+en_US.utf8|en_US.utf8
+396f48e3da475448d7b8ffefc16f116bfdaa60bb7c90b96c7a28c741501f0997  oksp-kurs1/load/library.js
+4b035636e2b490427cf48be2f37046afa111a1f6
+04bdceecd1df0b4ced5e752b1c79e9b09736708e
+207651a9fc33411e23ce2cee373f319723fa8f02

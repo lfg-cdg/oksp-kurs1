@@ -1,0 +1,56 @@
+{
+  "old-without-gin": {
+    "execution_ms": [
+      148.247,
+      149.985,
+      146.394,
+      146.443,
+      147.295,
+      148.945,
+      148.123
+    ],
+    "median_ms": 148.123,
+    "gin_plan_nodes": []
+  },
+  "new-without-gin": {
+    "execution_ms": [
+      15.946,
+      15.265,
+      15.296,
+      15.245,
+      15.226,
+      15.283,
+      15.295
+    ],
+    "median_ms": 15.283,
+    "gin_plan_nodes": []
+  },
+  "old-with-gin": {
+    "execution_ms": [
+      145.996,
+      145.95,
+      146.304,
+      145.23,
+      145.036,
+      150.177,
+      151.925
+    ],
+    "median_ms": 145.996,
+    "gin_plan_nodes": []
+  },
+  "new-with-gin": {
+    "execution_ms": [
+      10.024,
+      9.88,
+      9.813,
+      9.749,
+      9.72,
+      9.708,
+      9.73
+    ],
+    "median_ms": 9.749,
+    "gin_plan_nodes": [
+      "->  Bitmap Index Scan on audit_book_trgm  (cost=0.00..38.80 rows=1 width=0) (actual time=0.010..0.010 rows=0 loops=1)"
+    ]
+  }
+}

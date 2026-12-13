@@ -1,0 +1,6 @@
+CREATE UNIQUE INDEX book_pkey ON mikhail_voronchikhin.book USING btree (id)
+CREATE UNIQUE INDEX copy_pkey ON mikhail_voronchikhin.copy USING btree (id)
+CREATE UNIQUE INDEX librarian_login_key ON mikhail_voronchikhin.librarian USING btree (login)
+CREATE UNIQUE INDEX librarian_pkey ON mikhail_voronchikhin.librarian USING btree (id)
+CREATE UNIQUE INDEX loan_pkey ON mikhail_voronchikhin.loan USING btree (id)
+CREATE UNIQUE INDEX reader_pkey ON mikhail_voronchikhin.reader USING btree (id)

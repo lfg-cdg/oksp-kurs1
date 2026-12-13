@@ -1,0 +1,28 @@
+Aggregate  (cost=3390.42..3390.43 rows=1 width=8) (actual time=15.429..15.431 rows=1 loops=1)
+  Buffers: shared hit=941
+  ->  Seq Scan on loan  (cost=972.92..3202.92 rows=75000 width=0) (actual time=7.628..15.098 rows=11060 loops=1)
+        Filter: ((hashed SubPlan 1) OR (hashed SubPlan 2))
+        Rows Removed by Filter: 88940
+        Buffers: shared hit=941
+        SubPlan 1
+          ->  Seq Scan on reader  (cost=0.00..89.50 rows=247 width=4) (actual time=0.013..2.015 rows=332 loops=1)
+                Filter: (full_name ~~* '%Иванов%'::text)
+                Rows Removed by Filter: 2668
+                Buffers: shared hit=52
+        SubPlan 2
+          ->  Hash Join  (cost=283.01..882.80 rows=3 width=4) (actual time=5.554..5.555 rows=0 loops=1)
+                Hash Cond: (copy.book_id = book.id)
+                Buffers: shared hit=159
+                ->  Seq Scan on copy  (cost=0.00..521.00 rows=30000 width=8) (actual time=0.002..0.002 rows=1 loops=1)
+                      Buffers: shared hit=1
+                ->  Hash  (cost=283.00..283.00 rows=1 width=4) (actual time=5.545..5.545 rows=0 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                      Buffers: shared hit=158
+                      ->  Seq Scan on book  (cost=0.00..283.00 rows=1 width=4) (actual time=5.545..5.545 rows=0 loops=1)
+                            Filter: (title ~~* '%Иванов%'::text)
+                            Rows Removed by Filter: 10000
+                            Buffers: shared hit=158
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.439 ms
+Execution Time: 15.485 ms

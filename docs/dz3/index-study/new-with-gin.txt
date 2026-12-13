@@ -1,0 +1,30 @@
+Aggregate  (cost=3150.23..3150.24 rows=1 width=8) (actual time=9.699..9.701 rows=1 loops=1)
+  Buffers: shared hit=792
+  ->  Seq Scan on loan  (cost=732.73..2962.73 rows=75000 width=0) (actual time=1.986..9.376 rows=11060 loops=1)
+        Filter: ((hashed SubPlan 1) OR (hashed SubPlan 2))
+        Rows Removed by Filter: 88940
+        Buffers: shared hit=792
+        SubPlan 1
+          ->  Seq Scan on reader  (cost=0.00..89.50 rows=247 width=4) (actual time=0.012..1.922 rows=332 loops=1)
+                Filter: (full_name ~~* '%Иванов%'::text)
+                Rows Removed by Filter: 2668
+                Buffers: shared hit=52
+        SubPlan 2
+          ->  Hash Join  (cost=42.82..642.61 rows=3 width=4) (actual time=0.018..0.019 rows=0 loops=1)
+                Hash Cond: (copy.book_id = book.id)
+                Buffers: shared hit=10
+                ->  Seq Scan on copy  (cost=0.00..521.00 rows=30000 width=8) (actual time=0.001..0.001 rows=1 loops=1)
+                      Buffers: shared hit=1
+                ->  Hash  (cost=42.81..42.81 rows=1 width=4) (actual time=0.011..0.011 rows=0 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                      Buffers: shared hit=9
+                      ->  Bitmap Heap Scan on book  (cost=38.80..42.81 rows=1 width=4) (actual time=0.011..0.011 rows=0 loops=1)
+                            Recheck Cond: (title ~~* '%Иванов%'::text)
+                            Buffers: shared hit=9
+                            ->  Bitmap Index Scan on audit_book_trgm  (cost=0.00..38.80 rows=1 width=0) (actual time=0.010..0.010 rows=0 loops=1)
+                                  Index Cond: (title ~~* '%Иванов%'::text)
+                                  Buffers: shared hit=9
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.441 ms
+Execution Time: 9.749 ms

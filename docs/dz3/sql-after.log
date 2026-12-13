@@ -1,0 +1,22 @@
+mikhail_voronchikhin
+1. 15.223 ms
+SELECT count(*) AS count_1 
+FROM (SELECT loan.id AS id, loan.copy_id AS copy_id, loan.reader_id AS reader_id, loan.issued_at AS issued_at, loan.due_at AS due_at, loan.returned_at AS returned_at, loan.fine AS fine 
+FROM loan 
+WHERE loan.reader_id IN (SELECT reader.id 
+FROM reader 
+WHERE reader.full_name ILIKE %(full_name_1)s::VARCHAR) OR loan.copy_id IN (SELECT copy.id 
+FROM copy JOIN book ON book.id = copy.book_id 
+WHERE book.title ILIKE %(title_1)s::VARCHAR)) AS anon_1
+{'full_name_1': '%Иванов%', 'title_1': '%Иванов%'}
+
+2. 26.907 ms
+SELECT loan.id, loan.copy_id, loan.reader_id, loan.issued_at, loan.due_at, loan.returned_at, loan.fine, book_1.id AS id_1, book_1.title, book_1.author, book_1.year, book_1.isbn, copy_1.id AS id_2, copy_1.book_id, copy_1.inventory_number, copy_1.shelf, reader_1.id AS id_3, reader_1.full_name, reader_1.card_number, reader_1.email, reader_1.phone, reader_1.registered_at 
+FROM loan LEFT OUTER JOIN copy AS copy_1 ON copy_1.id = loan.copy_id LEFT OUTER JOIN book AS book_1 ON book_1.id = copy_1.book_id LEFT OUTER JOIN reader AS reader_1 ON reader_1.id = loan.reader_id 
+WHERE loan.reader_id IN (SELECT reader.id 
+FROM reader 
+WHERE reader.full_name ILIKE %(full_name_1)s::VARCHAR) OR loan.copy_id IN (SELECT copy.id 
+FROM copy JOIN book ON book.id = copy.book_id 
+WHERE book.title ILIKE %(title_1)s::VARCHAR) ORDER BY loan.issued_at DESC, loan.id DESC 
+ LIMIT %(param_1)s::INTEGER OFFSET %(param_2)s::INTEGER
+{'full_name_1': '%Иванов%', 'title_1': '%Иванов%', 'param_1': 20, 'param_2': 0}
