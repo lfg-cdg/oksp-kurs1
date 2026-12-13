@@ -55,12 +55,14 @@ assert unauth.status_code == 302 and '/login' in unauth.headers['Location']
 page = http.get(base + '/books/2', timeout=5)
 page.raise_for_status()
 token = re.search(r'name="token" value="([^"]+)"', page.text)[1]
-with (files / 'scan.pdf').open('rb') as upload:
+new_source = files / 'new-scan.pdf'
+new_source.write_bytes((files / 'scan.pdf').read_bytes() + b'\n% New test upload\n')
+with new_source.open('rb') as upload:
     response = http.post(base + '/books/2/files', data={'kind': 'scan', 'token': token},
                          files={'file': ('new-scan.pdf', upload, 'application/pdf')},
                          allow_redirects=False, timeout=10)
 assert response.status_code == 302, response.text
-new = check_file(http, '/books/2/files/scan', files / 'scan.pdf')
+new = check_file(http, '/books/2/files/scan', new_source)
 assert binary_bytes() == 0
 assert all(before[path]['sha256'] == after[path]['sha256'] for path in before)
 summary = dict(before=before, after=after, new=new, db_before=before_bytes,
