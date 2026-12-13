@@ -3,6 +3,17 @@
 {% block content %}
 <h1>{{ book.title }}</h1>
 <p>{{ book.author }}, {{ book.year }} · ISBN {{ book.isbn }} · выдавалась {{ book.times_loaned }} раз</p>
+{% for file in attachments %}
+  {% set download = url_for('web.download_media', book_id=book.id, kind=file.kind) %}
+  {% if file.kind == 'cover' %}<img src="{{ download }}" alt="Обложка {{ book.title }}" width="220">{% endif %}
+  <p><a href="{{ download }}">{{ file.filename }}</a> · {{ file.size_bytes }} байт</p>
+{% endfor %}
+<form action="{{ url_for('web.upload_media', book_id=book.id) }}" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="token" value="{{ session.media_token }}">
+  <label>Вложение <select name="kind"><option value="cover">Обложка PNG</option><option value="scan">Скан PDF</option></select></label>
+  <input type="file" name="file" accept="image/png,application/pdf" required>
+  <button type="submit">Загрузить</button>
+</form>
 <table><tr><th>Экземпляр</th><th>Полка</th><th>Статус</th><th>Читатель</th><th>Срок</th><th></th></tr>
 {% for c in book.copies %}
 <tr><td>{{ c.inventory_number }} (id {{ c.id }})</td><td>{{ c.shelf }}</td><td>{{ st(c.status) }}</td>

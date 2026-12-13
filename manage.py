@@ -150,7 +150,10 @@ def seed(size: str) -> None:
     started = time.perf_counter()
     data = generate(size)
     with connect() as conn:
-        conn.execute("TRUNCATE loan, copy, book, reader, librarian RESTART IDENTITY")
+        if conn.execute("SELECT to_regclass('book_media')").fetchone()[0]:
+            conn.execute("TRUNCATE book_media, loan, copy, book, reader, librarian RESTART IDENTITY")
+        else:
+            conn.execute("TRUNCATE loan, copy, book, reader, librarian RESTART IDENTITY")
         for table in ("reader", "book", "copy", "loan"):
             with conn.cursor().copy(f"COPY {table} ({COLUMNS[table]}) FROM STDIN") as cp:
                 for row in data[table]:

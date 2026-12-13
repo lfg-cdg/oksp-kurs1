@@ -1,10 +1,14 @@
 """Страницы клиентской части (формируются сервером, используют те же операции)."""
 from functools import wraps
+from io import BytesIO
+import secrets
 
-from flask import (Blueprint, current_app, flash, g, redirect, render_template,
+from flask import (Blueprint, abort, current_app, flash, g, redirect, render_template, send_file,
                    request, session, url_for)
 
+from . import media
 from . import services as svc
+from .models import Book
 
 web = Blueprint("web", __name__)
 
@@ -134,7 +138,48 @@ def books():
 @web.get("/books/<int:book_id>")
 @login_required
 def book(book_id: int):
-    return render_template("book.html", book=svc.get_book(g.session, g.today, book_id))
+    book_data = svc.get_book(g.session, g.today, book_id)
+    if "media_token" not in session:
+        session["media_token"] = secrets.token_urlsafe(24)
+    return render_template("book.html", book=book_data, attachments=media.media_info(g.session, book_id))
+
+
+@web.post("/books/<int:book_id>/files")
+@login_required
+def upload_media(book_id: int):
+    if not secrets.compare_digest(session.get("media_token", "!"), request.form.get("token", "")):
+        abort(403)
+    if g.session.get(Book, book_id) is None:
+        abort(404)
+    kind = request.form.get("kind")
+    upload = request.files.get("file")
+    if kind not in media.KINDS or not upload or upload.mimetype != media.KINDS[kind]:
+        abort(400)
+    payload = upload.stream.read(media.MAX_BYTES + 1)
+    if len(payload) > media.MAX_BYTES:
+        abort(413)
+    signature = b"%PDF-" if kind == "scan" else bytes.fromhex("89504e470d0a1a0a")
+    if not payload.startswith(signature):
+        abort(400)
+    filename = upload.filename.replace("\r", "").replace("\n", "").rsplit("/", 1)[-1]
+    media.save_upload(g.session, book_id, kind, filename, payload)
+    return redirect(url_for("web.book", book_id=book_id))
+
+
+@web.get("/books/<int:book_id>/files/<kind>")
+@login_required
+def download_media(book_id: int, kind: str):
+    attachment = media.read_media(g.session, book_id, kind)
+    if attachment is None:
+        abort(404)
+    payload = attachment["payload"]
+    if attachment["object_key"]:
+        client, name = media.bucket()
+        with client.get_object(Bucket=name, Key=attachment["object_key"])["Body"] as body:
+            payload = body.read()
+    return send_file(BytesIO(payload), mimetype=attachment["content_type"],
+                     download_name=attachment["filename"], as_attachment=(kind == "scan"),
+                     max_age=0)
 
 
 @web.get("/summary")
