@@ -3,7 +3,7 @@ from datetime import date, timedelta
 from typing import Optional
 
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from werkzeug.security import check_password_hash
 
 from . import rules
@@ -124,12 +124,17 @@ def list_loans(session: Session, today: date, page: int, size: int,
         stmt = stmt.where(Loan.reader_id == reader_id)
     if q:
         pattern = f"%{q}%"
-        stmt = (stmt.join(Loan.reader).join(Loan.copy).join(Copy.book)
-                .where(or_(Reader.full_name.ilike(pattern), Book.title.ilike(pattern))))
+        matching_readers = select(Reader.id).where(Reader.full_name.ilike(pattern))
+        matching_copies = (
+            select(Copy.id).join(Copy.book).where(Book.title.ilike(pattern))
+        )
+        stmt = stmt.where(or_(Loan.reader_id.in_(matching_readers),
+                              Loan.copy_id.in_(matching_copies)))
 
     total = session.scalar(select(func.count()).select_from(stmt.subquery()))
     loans = session.scalars(
-        stmt.order_by(Loan.issued_at.desc(), Loan.id.desc())
+        stmt.options(joinedload(Loan.reader), joinedload(Loan.copy).joinedload(Copy.book))
+        .order_by(Loan.issued_at.desc(), Loan.id.desc())
         .offset((page - 1) * size).limit(size)
     ).all()
     return {
